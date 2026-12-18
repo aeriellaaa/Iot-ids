@@ -37,3 +37,10 @@ python scripts/run_constrained.py rpi_zero2w      # same test under REAL Docker 
 Profiles are in `src/edge/profiles.py`. `cpu_factor` is a rough estimate; replace it with a measured value
 once you run `python -m src.bench.throughput` on a real Pi (that real number is what goes in the paper).
 The ESP32 profile is a size/feasibility check only, since ESP32 cannot run Python + numpy.
+
+## Response engine (A6)
+`src/response/engine.py` escalates per source IP: alert -> rate_limit -> block (expires after `ttl_seconds`)
+-> quarantine (until an operator calls `release`). Allowlisted IPs (gateway/servers) are never touched.
+`src/response/nft.py` turns each action into `nft` commands. With `dry_run: true` (default) it only prints them.
+Real enforcement (`dry_run: false`) needs Linux + root, acts on the `forward` chain (Pi used as a gateway),
+and must only be tested inside a VM or network namespace first.

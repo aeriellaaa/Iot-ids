@@ -8,6 +8,11 @@ kitnet:
   lr: 0.1
   hidden_ratio: 0.75
 response:
-  dry_run: true           # simulated actions only; never touches the real firewall
-  block_conf: 0.9
-  rate_limit_conf: 0.7
+  dry_run: true           # true = only print the nft commands; false = really run them (Linux + root only)
+  block_conf: 0.9         # confidence >= this -> block
+  rate_limit_conf: 0.7    # confidence >= this -> rate limit
+  ttl_seconds: 300        # how long a block lasts
+  quarantine_after: 2     # block twice -> quarantine until an operator releases it
+  rate_limit_pps: 100
+  allowlist: ["10.0.1.1"] # gateway/servers that must never be blocked (alert only)
+  quarantine_host: null   # optional: server a quarantined device may still reach

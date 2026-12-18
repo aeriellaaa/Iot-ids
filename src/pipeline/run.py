@@ -23,15 +23,14 @@ def run(source, cfg=None, verbose=True, detector=None, return_model=False):
     feats = load_yaml("features.yaml")
     ext = WindowExtractor(feats["window_seconds"])
     det = build_detector(detector or cfg["detector"], cfg)
-    eng = ResponseEngine(cfg["response"]["block_conf"], cfg["response"]["rate_limit_conf"], cfg["response"]["dry_run"])
+    eng = ResponseEngine.from_config(cfg["response"])
     lat, tp, fp, fn, tn, dropped = [], 0, 0, 0, 0, 0
 
     def handle(rec):
         nonlocal tp, fp, fn, tn
         t = time.perf_counter()
         label, conf = det.predict(rec.x)
-        action = eng.decide(label, conf)
-        eng.apply(rec.src, action, rec.window_end)
+        action = eng.apply(rec.src, eng.decide(label, conf), rec.window_end)
         lat.append((time.perf_counter() - t) * 1000)
         if rec.is_attack is not None:
             pred = label != "normal"
@@ -41,7 +40,7 @@ def run(source, cfg=None, verbose=True, detector=None, return_model=False):
             print(f"[t={rec.window_end:6.1f}s] {rec.src:12s} {label:8s} conf={conf:.2f} -> {action}")
 
     for pkt in source:
-        if eng.is_blocked(pkt.src):        # blocked sources are dropped before analysis
+        if eng.is_blocked(pkt.src, pkt.ts):        # blocked sources are dropped before analysis
             dropped += 1
             continue
         for rec in ext.feed(pkt):
@@ -54,6 +53,10 @@ def run(source, cfg=None, verbose=True, detector=None, return_model=False):
            "latency_ms_p50": float(np.percentile(lat, 50)), "latency_ms_p95": float(np.percentile(lat, 95))}
     if verbose:
         print("\nSummary:", res)
+        mode = "DRY RUN, not executed" if cfg["response"]["dry_run"] else "EXECUTED"
+        print(f"\nnftables commands ({mode}):")
+        for c in eng.backend.commands:
+            print("  " + c)
     return (res, det) if return_model else res
 
 if __name__ == "__main__":
