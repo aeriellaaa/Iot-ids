@@ -1,0 +1,5 @@
+# Minimal install for a Raspberry Pi / constrained device (no pandas, no pytest)
+numpy>=1.26
+pyyaml>=6.0
+scapy>=2.5
+psutil>=5.9

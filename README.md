@@ -44,3 +44,13 @@ The ESP32 profile is a size/feasibility check only, since ESP32 cannot run Pytho
 `src/response/nft.py` turns each action into `nft` commands. With `dry_run: true` (default) it only prints them.
 Real enforcement (`dry_run: false`) needs Linux + root, acts on the `forward` chain (Pi used as a gateway),
 and must only be tested inside a VM or network namespace first.
+
+## Evaluation on labeled data
+`python -m src.eval.evaluate data\sample_labeled.csv` scores the detector on a CSV/Parquet with the 7 feature
+columns plus a `label` column (`benign` or attack name). `python scripts/make_sample_labeled.py` writes an example.
+This is the hand-off format for Aanchal's processed datasets.
+
+## Real Raspberry Pi
+See `docs/raspberry_pi_guide.md`. Benchmark: `python -m src.bench.throughput --out results/pi.json`, then
+`python scripts/calibrate.py --ref results/laptop.json --device results/pi.json`.
+Results table for all profiles: `python -m src.edge.report`.
