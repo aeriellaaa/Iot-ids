@@ -1,0 +1,12 @@
+# Shared feature schema. Akshata (extractor) and Aanchal (training) both import this.
+# Changing order or names breaks saved models, so bump `version` when you edit.
+version: 1
+window_seconds: 1.0
+features:
+  - {name: pkt_rate,    unit: packets/s}
+  - {name: mean_size,   unit: bytes}
+  - {name: std_size,    unit: bytes}
+  - {name: mean_iat,    unit: seconds}
+  - {name: unique_dst,  unit: count}
+  - {name: unique_dport, unit: count}
+  - {name: syn_ratio,   unit: fraction}

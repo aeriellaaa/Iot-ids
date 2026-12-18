@@ -1,0 +1,13 @@
+detector: kitnet          # kitnet | zscore
+warmup_windows: 100       # zscore detector only
+threshold: 15.0           # score z-value at/above which a window is flagged (tuned on synthetic data)
+kitnet:
+  max_group: 3            # features per small autoencoder
+  fm_grace: 30            # windows used to group features
+  ad_grace: 150           # windows used to train autoencoders (assumed normal traffic)
+  lr: 0.1
+  hidden_ratio: 0.75
+response:
+  dry_run: true           # simulated actions only; never touches the real firewall
+  block_conf: 0.9
+  rate_limit_conf: 0.7
