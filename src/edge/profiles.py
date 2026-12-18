@@ -14,9 +14,8 @@ PROFILES = {
                         sram_kb=520, usable_kb=200, flash_kb=4096),
 }
 
-def docker_cmd(name, image="iot-ids", extra="python -m src.edge.emulate --profile {p} --no-limits"):
-    p = PROFILES[name]
-    if not p.get("docker_cpus"):
+def docker_cmd(name, **_):
+    """Command that runs this profile under real container limits (needs Docker Desktop)."""
+    if not PROFILES[name].get("docker_cpus"):
         return None
-    return (f"docker run --rm --cpus={p['docker_cpus']} --memory={p['docker_mem']} "
-            f"--memory-swap={p['docker_mem']} {image} " + extra.format(p=name))
+    return f"python scripts/run_constrained.py {name}"

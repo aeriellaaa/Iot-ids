@@ -1,3 +1,5 @@
+> **Optional.** Only for if you ever get real hardware. The project does not need it: see docs/software_emulation.md.
+
 # Running the IDS on a real Raspberry Pi
 
 Goal: get ONE real benchmark number from a Pi, so the paper uses measured data instead of the emulator's estimate.

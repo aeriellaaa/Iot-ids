@@ -1,6 +1,6 @@
 """Measure once on this machine, then write a results table for every device profile.
 python -m src.edge.report [--target-pps 500]   ->  docs/emulator_results.md"""
-import argparse, datetime
+import argparse, datetime, glob, json
 from src.bench.throughput import measure
 from src.edge.profiles import PROFILES
 
@@ -28,6 +28,17 @@ def main():
         ram = p["ram_mb"]
         fits = "n/a" if ram is None else ("yes" if r["rss_mb"] < ram * 0.5 else "no")
         L.append(f"| {name} | {pps:,.0f} | {lat:.2f} | {ram or 'host'} | {fits} | {'yes' if pps >= a.target_pps else 'no'} |")
+    runs = sorted(glob.glob("results/docker_*.json"))
+    if runs:
+        L += ["", "## Measured under enforced container limits (real measurements, no scaling)", "",
+              "| Profile | Limits | Architecture | Packets/s | p95 latency (ms) | RSS (MB) |", "|---|---|---|---|---|---|"]
+        for fn in runs:
+            d = json.load(open(fn))
+            mm = d["machine"]
+            L.append(f"| {mm.get('profile') or '?'} | {mm.get('limits') or '?'} | {mm['machine']} | "
+                     f"{d['pps_median']:,.0f} | {d['latency_ms_p95']:.3f} | {d['rss_mb']:.0f} |")
+        L += ["", "Limits are enforced by Docker (CPU time share and RAM). Rows run through QEMU (arch=arm64) prove the code "
+              "runs on ARM64 but their speed is not representative of a real Pi."]
     e = PROFILES["esp32"]
     usable = e["usable_kb"] * 1024
     L += ["", f"## ESP32-class feasibility (size check only, not a run)", "",

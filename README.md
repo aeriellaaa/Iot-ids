@@ -32,7 +32,7 @@ No hardware needed for a first pass:
 python -m src.edge.emulate --profile rpi4 --target-pps 500
 python -m src.edge.emulate --profile rpi_zero2w
 python -m src.edge.emulate --profile esp32        # checks whether the model would fit in MCU RAM
-python scripts/run_constrained.py rpi_zero2w      # same test under REAL Docker CPU/RAM limits
+python scripts/run_constrained.py rpi_zero2w      # same test under REAL Docker CPU/RAM limits (see below)
 ```
 Profiles are in `src/edge/profiles.py`. `cpu_factor` is a rough estimate; replace it with a measured value
 once you run `python -m src.bench.throughput` on a real Pi (that real number is what goes in the paper).
@@ -50,7 +50,7 @@ and must only be tested inside a VM or network namespace first.
 columns plus a `label` column (`benign` or attack name). `python scripts/make_sample_labeled.py` writes an example.
 This is the hand-off format for Aanchal's processed datasets.
 
-## Real Raspberry Pi
-See `docs/raspberry_pi_guide.md`. Benchmark: `python -m src.bench.throughput --out results/pi.json`, then
-`python scripts/calibrate.py --ref results/laptop.json --device results/pi.json`.
-Results table for all profiles: `python -m src.edge.report`.
+## Software-only device emulation
+No hardware needed. See `docs/software_emulation.md`: estimate table (`python -m src.edge.report`), real CPU/RAM limits in Docker
+(`python scripts/run_constrained.py rpi_zero2w`), and ARM64 emulation (`--arm`). Real-Pi instructions in
+`docs/raspberry_pi_guide.md` are optional.

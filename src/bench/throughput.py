@@ -12,6 +12,8 @@ def machine_info():
     info = {"machine": platform.machine(), "system": platform.system(), "python": platform.python_version(),
             "cpu_count": os.cpu_count(), "ram_mb": round(psutil.virtual_memory().total / 1e6),
             "cpu": platform.processor()}
+    info["profile"] = os.environ.get("IDS_PROFILE")      # set by scripts/run_constrained.py
+    info["limits"] = os.environ.get("IDS_LIMITS")
     try:
         with open("/proc/cpuinfo") as f:
             for line in f:
