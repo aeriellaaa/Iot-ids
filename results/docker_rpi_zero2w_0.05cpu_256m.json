@@ -1,0 +1,34 @@
+{
+  "detector": "kitnet",
+  "packets": 9034,
+  "runs": 3,
+  "pps_median": 1289.3632105132488,
+  "pps_all": [
+    1237.2177583066348,
+    1557.989777555846,
+    1289.3632105132488
+  ],
+  "latency_ms_p50": 0.43607350016827695,
+  "latency_ms_p95": 96.56226805109327,
+  "peak_python_mb": 0.039654,
+  "rss_mb": 44.773376,
+  "model_params": 48,
+  "model_kb_fp32": 0.1875,
+  "model_kb_fp16": 0.09375,
+  "detection": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "tn": 592
+  },
+  "machine": {
+    "machine": "x86_64",
+    "system": "Linux",
+    "python": "3.11.18",
+    "cpu_count": 4,
+    "ram_mb": 8328,
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "profile": "rpi_zero2w",
+    "limits": "cpus=0.05,mem=256m"
+  }
+}
