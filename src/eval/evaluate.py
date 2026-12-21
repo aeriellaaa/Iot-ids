@@ -4,7 +4,9 @@ Table = CSV or Parquet with the 7 feature columns from configs/features.yaml plu
 How it is scored: the first N benign rows teach the detector what normal looks like (warm-up,
 not scored), then every remaining row is scored in order while the detector keeps adapting.
 This is ANOMALY detection (attack vs normal); per-attack-type results show which attacks it misses.
-  python -m src.eval.evaluate data\\sample_labeled.csv --out results\\eval_sample.json"""
+  python -m src.eval.evaluate data\\sample_labeled.csv --out results\\eval_sample.json
+  python -m src.eval.evaluate data\\test_table.csv --detector sklearn --model models\\baseline.joblib
+Score on a HELD-OUT table (different files than the training table), never on the data a model was trained on."""
 import argparse, json, os, time
 import numpy as np
 from src.common.schema import feature_names, load_yaml
@@ -25,9 +27,12 @@ def evaluate(df, label_col="label", benign="benign", detector="kitnet", cfg=None
         raise ValueError(f"Table is missing columns: {missing}. Expected {names} + '{label_col}'.")
     X, y = df[names].to_numpy(float), df[label_col].astype(str).to_numpy()
     det = build_detector(detector, cfg)
-    need = cfg["kitnet"]["fm_grace"] + cfg["kitnet"]["ad_grace"] if detector == "kitnet" else cfg["warmup_windows"]
+    if detector == "sklearn":
+        need = 0                                    # supervised model: trained already, no warm-up
+    else:
+        need = cfg["kitnet"]["fm_grace"] + cfg["kitnet"]["ad_grace"] if detector == "kitnet" else cfg["warmup_windows"]
     benign_idx = np.where(y == benign)[0]
-    if len(benign_idx) < need + 20:
+    if need and len(benign_idx) < need + 20:
         raise ValueError(f"Need at least {need + 20} '{benign}' rows (found {len(benign_idx)}).")
     warm = benign_idx[:need]
     for i in warm:
@@ -54,10 +59,14 @@ def main():
     ap.add_argument("table")
     ap.add_argument("--label-col", default="label")
     ap.add_argument("--benign-label", default="benign")
-    ap.add_argument("--detector", default="kitnet")
+    ap.add_argument("--detector", default="kitnet", help="kitnet | zscore | sklearn")
+    ap.add_argument("--model", help="path to a joblib model (for --detector sklearn)")
     ap.add_argument("--out")
     a = ap.parse_args()
-    r = evaluate(load_table(a.table), a.label_col, a.benign_label, a.detector)
+    cfg = load_yaml("pipeline.yaml")
+    if a.model:
+        cfg["sklearn"] = {"model_path": a.model}
+    r = evaluate(load_table(a.table), a.label_col, a.benign_label, a.detector, cfg)
     print(f"Scored {r['rows_scored']:,} rows (after {r['warmup_rows']} warm-up) with {r['detector']}")
     print(f"  accuracy {r['accuracy']:.4f} | precision {r['precision']:.4f} | recall {r['recall']:.4f} | "
           f"F1 {r['f1']:.4f} | false-positive rate {r['false_positive_rate']:.4f}")

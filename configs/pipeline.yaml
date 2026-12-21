@@ -1,4 +1,4 @@
-detector: kitnet          # kitnet | zscore
+detector: kitnet          # kitnet | zscore | sklearn
 warmup_windows: 100       # zscore detector only
 threshold: 15.0           # score z-value at/above which a window is flagged (tuned on synthetic data)
 kitnet:
@@ -7,6 +7,8 @@ kitnet:
   ad_grace: 150           # windows used to train autoencoders (assumed normal traffic)
   lr: 0.1
   hidden_ratio: 0.75
+sklearn:
+  model_path: models/baseline.joblib   # Aanchal's model trained on the 7 pipeline features
 response:
   dry_run: true           # true = only print the nft commands; false = really run them (Linux + root only)
   block_conf: 0.9         # confidence >= this -> block

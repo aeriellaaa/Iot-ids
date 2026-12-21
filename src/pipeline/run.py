@@ -14,6 +14,9 @@ def build_detector(name, cfg):
     n = len(feature_names())
     if name == "kitnet":
         return KitNET(n, threshold=cfg["threshold"], **cfg["kitnet"])
+    if name == "sklearn":
+        from src.models.sklearn_detector import SklearnDetector
+        return SklearnDetector(cfg["sklearn"]["model_path"])
     if name == "zscore":
         return OnlineZScoreDetector(n, cfg["warmup_windows"], cfg["threshold"])
     raise ValueError(f"unknown detector {name}")
